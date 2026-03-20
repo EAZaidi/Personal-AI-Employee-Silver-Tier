@@ -1,0 +1,41 @@
+# Environment variables — NEVER commit these
+.env
+
+# Google OAuth credentials and tokens — NEVER commit these
+credentials.json
+token.json
+watchers/token.json
+watchers/send_rate_state.json
+*_credentials.json
+*_token.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+
+# UV
+watchers/.venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs (keep structure, ignore contents)
+AI_Employee_Vault/Logs/*.json
+AI_Employee_Vault/Logs/*.log
+
+# LinkedIn screenshots from watcher
+AI_Employee_Vault/Logs/*.png
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.bak

@@ -1,0 +1,22 @@
+# ============================================================
+# AI Employee — Playwright MCP Server
+# Runs the browser automation MCP server on port 8808
+# Claude Code on the host connects to localhost:8808
+# ============================================================
+FROM mcr.microsoft.com/playwright:v1.50.0-noble
+
+# Install the Playwright MCP package globally
+USER root
+RUN npm install -g @playwright/mcp@latest
+
+# Run as non-root for security
+USER pwuser
+
+EXPOSE 8808
+
+# --host 0.0.0.0 makes the server reachable from the host machine
+# --shared-browser-context keeps the LinkedIn session alive between calls
+CMD ["npx", "@playwright/mcp@latest", \
+     "--port", "8808", \
+     "--host", "0.0.0.0", \
+     "--shared-browser-context"]

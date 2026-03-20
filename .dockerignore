@@ -1,0 +1,37 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+watchers/.venv/
+
+# Secrets — NEVER bake into image, always mount as volumes
+.env
+credentials.json
+watchers/token.json
+watchers/send_rate_state.json
+
+# Vault logs (large, runtime-generated)
+AI_Employee_Vault/Logs/*.json
+AI_Employee_Vault/Logs/*.log
+
+# Obsidian internals
+AI_Employee_Vault/.obsidian/
+
+# IDE
+.vscode/
+.idea/
+
+# Docs
+README.md
+"Personal AI Employee Hackathon 0_ Building Autonomous FTEs in 2026.md"
+
+# Claude skills (only needed on host)
+.claude/
+
+# Node
+node_modules/

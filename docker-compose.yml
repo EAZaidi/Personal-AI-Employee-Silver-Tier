@@ -1,0 +1,81 @@
+services:
+
+  # ------------------------------------------------------------------
+  # Gmail Watcher — polls inbox every 2 minutes, writes to Needs_Action
+  # Requires: credentials.json + token.json (generate locally first)
+  # ------------------------------------------------------------------
+  gmail-watcher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-employee-gmail
+    command: python gmail_watcher.py
+    env_file: .env
+    volumes:
+      - ./AI_Employee_Vault:/app/AI_Employee_Vault   # shared vault
+      - ./credentials.json:/app/credentials.json:ro  # OAuth client (read-only)
+      - ./watchers/token.json:/app/watchers/token.json:ro  # OAuth token (read-only)
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ------------------------------------------------------------------
+  # LinkedIn Watcher — checks schedule every 30 min, triggers post drafts
+  # No credentials needed — creates Needs_Action items on post days
+  # ------------------------------------------------------------------
+  linkedin-watcher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-employee-linkedin
+    command: python linkedin_watcher.py
+    env_file: .env
+    volumes:
+      - ./AI_Employee_Vault:/app/AI_Employee_Vault
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ------------------------------------------------------------------
+  # Filesystem Watcher — monitors Inbox/ for dropped files
+  # No credentials needed — pure local file watching
+  # ------------------------------------------------------------------
+  filesystem-watcher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-employee-filesystem
+    command: python filesystem_watcher.py
+    env_file: .env
+    volumes:
+      - ./AI_Employee_Vault:/app/AI_Employee_Vault
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ------------------------------------------------------------------
+  # Playwright MCP Server — browser automation for LinkedIn posting
+  # Claude Code on the host connects to this via http://localhost:8808
+  # ------------------------------------------------------------------
+  playwright-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.playwright
+    container_name: ai-employee-playwright
+    ports:
+      - "8808:8808"     # host:container — Claude Code connects to localhost:8808
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
